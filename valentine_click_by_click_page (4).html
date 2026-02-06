@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baby, Forever & Always 💍</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #ffd1dc, #fad0c4 40%, #ff9a9e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      color: #333;
+      overflow: hidden;
+      cursor: none;
+    }
+
+    .card {
+      background: white;
+      padding: 2.4rem;
+      border-radius: 24px;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.22);
+      max-width: 560px;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 { margin-bottom: 0.6rem; color: #e63946; }
+    p { font-size: 1.08rem; line-height: 1.7; margin: 0.4rem 0; }
+
+    .photo {
+      width: 100%;
+      border-radius: 18px;
+      margin: 1rem 0 0.6rem;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.18);
+    }
+
+    button {
+      margin-top: 0.9rem;
+      padding: 0.8rem 1.5rem;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e63946, #ff6b6b);
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      display: block;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(230,57,70,0.45); filter: brightness(1.05); }
+
+    .secondary { background: linear-gradient(135deg, #457b9d, #5fa8d3); }
+
+    .tiny { font-size: 0.8rem; opacity: 0.7; margin-top: 0.6rem; }
+
+    /* Effects */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      will-change: transform, opacity;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    @keyframes shake {
+      0% { transform: translate(0); }
+      20% { transform: translate(-8px, 5px); }
+      40% { transform: translate(8px, -5px); }
+      60% { transform: translate(-8px, -5px); }
+      80% { transform: translate(8px, 5px); }
+      100% { transform: translate(0); }
+    }
+
+    .glow { box-shadow: 0 0 30px rgba(230,57,70,0.8), 0 0 80px rgba(255,107,107,0.7); animation: shake 0.6s ease; }
+
+    /* Line-by-line reveal */
+    .reveal span { opacity: 0; display: block; transform: translateY(6px); animation: lineIn 0.6s ease forwards; }
+    @keyframes lineIn { to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <!-- Background music -->
+  <audio id="bgm" autoplay loop>
+    <source src="music.mp3" type="audio/mpeg" />
+  </audio>
+
+  <div class="card" id="card"></div>
+
+  <script>
+    const card = document.getElementById('card');
+    const bgm = document.getElementById('bgm');
+    let infiniteHeartsInterval = null;
+
+    const steps = [
+      { title: 'Hi Baby 👋', text: 'Welcome to a love letter disguised as a webpage. It’s warm, dramatic, and entirely about us.', buttons: [{ label: 'I’m smiling already 😌', next: 1 }] },
+      { title: 'A pause ⏸️', text: 'This was made slowly, intentionally, and with so much love — because you deserve that.', buttons: [{ label: 'Continue 💗', next: 2 }] },
+      { title: 'Firsts 💍', text: 'Our FIRST Valentine’s as husband and wife. I still can’t believe I get to call you my wife.', buttons: [{ label: 'Still magical ✨', next: 3 }] },
+      { title: 'Why this exists', text: 'I wanted something you could feel — not just read. Something playful, romantic, and very us.', buttons: [{ label: 'I feel it 🥰', next: 4 }] },
+      { title: 'Us 📸', text: 'One of my favourite moments of us — love, commitment, and choosing forever.', image: true, buttons: [{ label: 'I love us 🥹', next: 5 }] },
+      { title: 'Truth 💬', text: 'I love your heart, your strength, your laugh, and the way you make life brighter just by being in it.', buttons: [{ label: 'Keep going 💞', next: 6 }] },
+      { title: 'Another truth ❤️', text: 'Marrying you is the best decision I’ve ever made. I would choose you again — always.', buttons: [{ label: 'My heart 🫶', next: 7 }] },
+      { title: 'Suspense 😌', text: 'There’s one question I still love asking… even though I already know the answer.', buttons: [{ label: 'Ask me 😳', next: 8 }] },
+      { title: 'The Question 💖', text: 'Baby… will you be my Valentine — today, tomorrow, and every year we grow together?', buttons: [{ label: 'Yes 💕', next: 9 }, { label: 'No 😜', next: 'evade', secondary: true }] },
+      { title: 'Forever & Always 💘', text: 'Thank you for being my wife, my best friend, my home. I love you more than words — forever and always.', buttons: [{ label: '❤️ Forever ❤️', next: null }], celebrate: true, infinite: true, reveal: true }
+    ];
+
+    function renderStep(index) {
+      const step = steps[index];
+      const textHTML = step.reveal ? wrapLines(step.text) : `<p>${step.text}</p>`;
+      card.innerHTML = `
+        <h1>${step.title}</h1>
+        ${step.reveal ? `<div class="reveal">${textHTML}</div>` : textHTML}
+        ${step.image ? '<img class="photo" src="photo.jpg" alt="Us">' : ''}
+        ${step.buttons.map((btn, i) => `<button id="btn-${i}" class="${btn.secondary ? 'secondary' : ''}">${btn.label}</button>`).join('')}
+        <div class="tiny">Made with love 💌</div>
+      `;
+
+      step.buttons.forEach((btn, i) => {
+        const el = document.getElementById(`btn-${i}`);
+        if (btn.next === 'evade') {
+          el.addEventListener('mouseenter', () => moveButton(el));
+          el.addEventListener('click', () => moveButton(el));
+        } else {
+          el.addEventListener('click', (e) => handleClick(btn.next, step, e));
+        }
+      });
+
+      if (step.reveal) animateLines();
+    }
+
+    function wrapLines(text) {
+      return text.split('. ').map(line => `<span>${line.endsWith('.') ? line : line + '.'}</span>`).join('');
+    }
+
+    function animateLines() {
+      document.querySelectorAll('.reveal span').forEach((s, i) => {
+        s.style.animationDelay = `${i * 0.35}s`;
+      });
+    }
+
+    function moveButton(btn) {
+      const x = Math.random() * 260 - 130;
+      const y = Math.random() * 260 - 130;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function handleClick(next, step, e) {
+      if (next !== null) {
+        if (next === 9) {
+          // YES MOMENT
+          explodeButtonHearts(e.target);
+          swellMusic();
+          fireworks();
+          const cardEl = document.querySelector('.card');
+          cardEl.classList.add('glow');
+          setTimeout(() => cardEl.classList.remove('glow'), 900);
+          startInfiniteHearts();
+        }
+        renderStep(next);
+      }
+    }
+
+    function swellMusic() {
+      try {
+        bgm.volume = 0.4;
+        let v = bgm.volume;
+        const up = setInterval(() => {
+          v = Math.min(1, v + 0.05);
+          bgm.volume = v;
+          if (v >= 1) clearInterval(up);
+        }, 120);
+      } catch(e) {}
+    }
+
+    function explodeButtonHearts(btn) {
+      const rect = btn.getBoundingClientRect();
+      for (let i = 0; i < 60; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.textContent = '❤️';
+        p.style.left = rect.left + rect.width / 2 + 'px';
+        p.style.top = rect.top + rect.height / 2 + 'px';
+        p.style.fontSize = (12 + Math.random() * 18) + 'px';
+        document.body.appendChild(p);
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 120 + Math.random() * 160;
+        p.animate([
+          { transform: 'translate(0,0)', opacity: 1 },
+          { transform: `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px)`, opacity: 0 }
+        ], { duration: 900 + Math.random()*400, easing: 'ease-out' });
+        setTimeout(() => p.remove(), 1400);
+      }
+    }
+
+    function fireworks() {
+      const colors = ['🎆','🎇','✨','💥'];
+      for (let i = 0; i < 90; i++) {
+        const f = document.createElement('div');
+        f.className = 'particle';
+        f.textContent = colors[Math.floor(Math.random()*colors.length)];
+        f.style.left = Math.random() * 100 + 'vw';
+        f.style.top = 100 + 'vh';
+        f.style.fontSize = (18 + Math.random()*22) + 'px';
+        document.body.appendChild(f);
+        f.animate([
+          { transform: 'translateY(0)', opacity: 1 },
+          { transform: `translateY(-${300 + Math.random()*400}px)`, opacity: 1 },
+          { transform: `translateY(-${500 + Math.random()*600}px) scale(1.4)`, opacity: 0 }
+        ], { duration: 1800 + Math.random()*800, easing: 'ease-out' });
+        setTimeout(() => f.remove(), 2600);
+      }
+    }
+
+    function startInfiniteHearts() {
+      if (infiniteHeartsInterval) return;
+      infiniteHeartsInterval = setInterval(() => {
+        const h = document.createElement('div');
+        h.className = 'particle';
+        h.textContent = '❤️';
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.top = '-20px';
+        h.style.fontSize = (16 + Math.random()*18) + 'px';
+        document.body.appendChild(h);
+        h.animate([
+          { transform: 'translateY(0)', opacity: 1 },
+          { transform: 'translateY(120vh)', opacity: 0 }
+        ], { duration: 4000 + Math.random()*3000, easing: 'linear' });
+        setTimeout(() => h.remove(), 7000);
+      }, 260);
+    }
+
+    // Cursor sparkles
+    document.addEventListener('mousemove', (e) => {
+      const s = document.createElement('div');
+      s.className = 'particle';
+      s.textContent = '✨';
+      s.style.left = e.pageX + 'px';
+      s.style.top = e.pageY + 'px';
+      s.style.fontSize = '14px';
+      document.body.appendChild(s);
+      s.animate([
+        { transform: 'scale(1)', opacity: 1 },
+        { transform: 'scale(0)', opacity: 0 }
+      ], { duration: 900, easing: 'ease-out' });
+      setTimeout(() => s.remove(), 900);
+    });
+
+    renderStep(0);
+  </script>
+</body>
+</html>
